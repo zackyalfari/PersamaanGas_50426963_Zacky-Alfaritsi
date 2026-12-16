@@ -410,6 +410,8 @@ function showSlide(id){
   pageNumber.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
   progressLabel.textContent=target.dataset.title||'Presentasi';
   window.scrollTo({top:0,behavior:'smooth'});
+  // Canvas awalnya berada di slide tersembunyi, jadi ukur ulang setelah slide simulasi tampil.
+  if(id==='sim') requestAnimationFrame(()=>{fitCanvas();if(!animFrame)drawGas();});
 }
 navButtons.forEach(b=>b.addEventListener('click',e=>{e.preventDefault();showSlide(b.dataset.target)}));
 // Tombol pembahasan soal
@@ -427,7 +429,17 @@ const canvas=document.getElementById('gasCanvas'),ctx=canvas.getContext('2d');
 const molRange=document.getElementById('molRange'),tempRange=document.getElementById('tempRange'),volRange=document.getElementById('volRange');
 let particles=[];let sim={n:1,T:300,V:24.6,P:1};
 function fmt(x,d=2){return Number(x).toFixed(d).replace('.',',')}
-function fitCanvas(){const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+function fitCanvas(){
+ const rect=canvas.getBoundingClientRect();
+ // Jangan set ukuran bitmap saat slide masih display:none (lebar/tinggi = 0).
+ if(!rect.width||!rect.height)return;
+ const dpr=Math.max(1,window.devicePixelRatio||1);
+ const pixelWidth=Math.max(1,Math.round(rect.width*dpr));
+ const pixelHeight=Math.max(1,Math.round(rect.height*dpr));
+ if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
+ if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
 function syncParticles(){const count=Math.max(8,Math.round(sim.n*28));while(particles.length<count)particles.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7});while(particles.length>count)particles.pop();}
 function updateSim(){sim.n=Number(molRange.value);sim.T=Number(tempRange.value);sim.V=Number(volRange.value);sim.P=sim.n*.082057*sim.T/sim.V;
  document.getElementById('molLabel').textContent=fmt(sim.n)+' mol';document.getElementById('tempLabel').textContent=sim.T+' K';document.getElementById('volLabel').textContent=fmt(sim.V,1)+' L';document.getElementById('pressureRead').textContent=fmt(sim.P)+' ';document.getElementById('speedRead').textContent=fmt(Math.sqrt(sim.T/300),2)+'×';document.getElementById('energyRead').textContent=sim.T;
@@ -439,7 +451,9 @@ function updateSim(){sim.n=Number(molRange.value);sim.T=Number(tempRange.value);
 document.getElementById('resetSim').addEventListener('click',()=>{molRange.value=1;tempRange.value=300;volRange.value=24.6;updateSim()});
 let animFrame=0;
 function drawGas(){
- const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){animFrame=requestAnimationFrame(drawGas);return}
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ // Hentikan loop saat slide tidak terlihat; showSlide akan menyalakannya kembali.
+ if(!w||!h){animFrame=0;return}
  ctx.clearRect(0,0,w,h);
  const boxW=Math.min(w-34,Math.max(120,110+(sim.V-10)/40*(w-155)));const boxH=h-48;const bx=(w-boxW)/2,by=31;
  ctx.fillStyle='rgba(93,224,230,.035)';ctx.fillRect(bx,by,boxW,boxH);
