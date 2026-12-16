@@ -459,7 +459,7 @@ function drawGas(){
  ctx.fillStyle='rgba(93,224,230,.035)';ctx.fillRect(bx,by,boxW,boxH);
  ctx.strokeStyle='rgba(93,224,230,.72)';ctx.lineWidth=2;ctx.strokeRect(bx,by,boxW,boxH);
  ctx.fillStyle='#7da6c8';ctx.font='10px system-ui';ctx.fillText('WADAH GAS · '+fmt(sim.V,1)+' L',bx,by-10);
- const speed=Math.sqrt(sim.T/300)*1.55;
+ const speed=Math.sqrt(sim.T/300)*0.55; // Gerakan diperlambat agar lebih mudah diamati.
  particles.forEach((p,i)=>{
   p.x+=p.vx*speed/(boxW/190);p.y+=p.vy*speed/(boxH/180);
   const pad=8/(boxW);if(p.x<0.025||p.x>0.975)p.vx*=-1;if(p.y<0.03||p.y>0.97)p.vy*=-1;
